@@ -3,20 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: S.I.O.C.I. — El Tablero Pilarista API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: events
+    description: Institutional events management
+  - name: announcements
+    description: Institutional announcements
+  - name: dashboard
+    description: Dashboard summary data
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,269 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List all institutional events
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pendiente, En Proceso, Completado, Urgente]
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a new institutional event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/summary:
+    get:
+      operationId: getEventsSummary
+      tags: [dashboard]
+      summary: Dashboard summary — totals by status and type
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventsSummary"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get a single event with its roles tree
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event details or progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventUpdate"
+      responses:
+        "200":
+          description: Updated event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /events/{id}/roles-tree:
+    get:
+      operationId: getRolesTree
+      tags: [events]
+      summary: Get the roles tree for an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Roles tree
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleNode"
+    put:
+      operationId: updateRolesTree
+      tags: [events]
+      summary: Replace the entire roles tree for an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RolesTreeInput"
+      responses:
+        "200":
+          description: Updated roles tree
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleNode"
+
+  /events/{id}/print-data:
+    get:
+      operationId: getEventPrintData
+      tags: [events]
+      summary: Get all printable material data for an event (role cards, certificate list)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Print data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintData"
+
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List all institutional announcements
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create a new institutional announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Created announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    patch:
+      operationId: updateAnnouncement
+      tags: [announcements]
+      summary: Update an announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementUpdate"
+      responses:
+        "200":
+          description: Updated announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+    delete:
+      operationId: deleteAnnouncement
+      tags: [announcements]
+      summary: Delete an announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /announcements/{id}/read:
+    post:
+      operationId: markAnnouncementRead
+      tags: [announcements]
+      summary: Mark an announcement as read by current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated announcement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +303,299 @@ components:
       required:
         - status
 
+    Event:
+      type: object
+      required:
+        - id
+        - title
+        - type
+        - eventDate
+        - prepDeadline
+        - status
+        - progressPercentage
+        - leaderTeacher
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum: [Académico, Cultural, Deportivo, Social, Administrativo]
+        eventDate:
+          type: string
+          format: date
+        prepDeadline:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [Pendiente, En Proceso, Completado, Urgente]
+        progressPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        description:
+          type: ["string", "null"]
+        leaderTeacher:
+          type: string
+        rolesTree:
+          $ref: "#/components/schemas/RoleNode"
+        createdAt:
+          type: string
+          format: date-time
+
+    EventInput:
+      type: object
+      required:
+        - title
+        - type
+        - eventDate
+        - prepDeadline
+        - leaderTeacher
+      properties:
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [Académico, Cultural, Deportivo, Social, Administrativo]
+        eventDate:
+          type: string
+          format: date
+        prepDeadline:
+          type: string
+          format: date
+        description:
+          type: string
+        leaderTeacher:
+          type: string
+        status:
+          type: string
+          enum: [Pendiente, En Proceso, Completado, Urgente]
+        progressPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    EventUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [Académico, Cultural, Deportivo, Social, Administrativo]
+        eventDate:
+          type: string
+          format: date
+        prepDeadline:
+          type: string
+          format: date
+        description:
+          type: string
+        leaderTeacher:
+          type: string
+        status:
+          type: string
+          enum: [Pendiente, En Proceso, Completado, Urgente]
+        progressPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    RoleNode:
+      type: object
+      required:
+        - id
+        - title
+        - type
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        assignee:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [teacher, student]
+        subtasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subtask"
+        studentRoles:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentRole"
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleNode"
+
+    Subtask:
+      type: object
+      required:
+        - id
+        - title
+        - completed
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        completed:
+          type: boolean
+
+    StudentRole:
+      type: object
+      required:
+        - id
+        - studentName
+        - grade
+        - role
+      properties:
+        id:
+          type: string
+        studentName:
+          type: string
+        grade:
+          type: string
+        role:
+          type: string
+
+    RolesTreeInput:
+      type: object
+      required:
+        - rolesTree
+      properties:
+        rolesTree:
+          $ref: "#/components/schemas/RoleNode"
+
+    PrintData:
+      type: object
+      required:
+        - eventTitle
+        - eventDate
+        - roleCards
+      properties:
+        eventTitle:
+          type: string
+        eventDate:
+          type: string
+        roleCards:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleCard"
+
+    RoleCard:
+      type: object
+      required:
+        - studentName
+        - grade
+        - role
+        - teacherArea
+      properties:
+        studentName:
+          type: string
+        grade:
+          type: string
+        role:
+          type: string
+        teacherArea:
+          type: string
+
+    Announcement:
+      type: object
+      required:
+        - id
+        - title
+        - category
+        - date
+        - author
+        - readBy
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [URGENTE, INFORMATIVO, RECORDATORIO]
+        date:
+          type: string
+          format: date
+        author:
+          type: string
+        readBy:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AnnouncementInput:
+      type: object
+      required:
+        - title
+        - category
+        - author
+      properties:
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        category:
+          type: string
+          enum: [URGENTE, INFORMATIVO, RECORDATORIO]
+        date:
+          type: string
+          format: date
+        author:
+          type: string
+
+    AnnouncementUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        category:
+          type: string
+          enum: [URGENTE, INFORMATIVO, RECORDATORIO]
+        date:
+          type: string
+          format: date
+
+    EventsSummary:
+      type: object
+      required:
+        - total
+        - byStatus
+        - byType
+        - avgProgress
+        - upcomingCount
+      properties:
+        total:
+          type: number
+        byStatus:
+          type: object
+          additionalProperties:
+            type: number
+        byType:
+          type: object
+          additionalProperties:
+            type: number
+        avgProgress:
+          type: number
+        upcomingCount:
+          type: number

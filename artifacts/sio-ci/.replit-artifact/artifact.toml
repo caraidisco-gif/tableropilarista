@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "S.I.O.C.I. — El Tablero Pilarista"
+description = "Plataforma de gestión de eventos institucionales para directivos y docentes de la I.E. Urbana Nuestra Señora del Pilar. Permite coordinar eventos académicos, culturales y deportivos con un dashboard cronológico, editor visual de roles (diagrama de flujo), generación de materiales imprimibles para estudiantes y comunicados institucionales."
+version = "1.0.0"
+id = "artifacts/sio-ci"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21202
+
+[services.development]
+run = "pnpm --filter @workspace/sio-ci run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sio-ci", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/sio-ci/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21202"
+BASE_PATH = "/"
